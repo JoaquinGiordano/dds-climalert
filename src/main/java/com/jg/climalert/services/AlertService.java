@@ -17,6 +17,8 @@ public class AlertService {
     private LocalDateTime lastUpdate;
     private final EmailService emailService;
 
+    private Boolean alertSent = false;
+
     public AlertService(WeatherRepository weatherRepository, EmailService emailService) {
         this.weatherRepository = weatherRepository;
         this.emailService = emailService;
@@ -32,9 +34,12 @@ public class AlertService {
 
             if(lastUpdate != null && lastUpdate.isEqual(weather.last_updated())) return;
 
-            if (weather.temperature() > 35 && weather.humidity() > 60){
+            if (weather.temperature() > 35 && weather.humidity() > 60 && !alertSent){
                 emailService.sendAlert(new WeatherAlert(weather));
                 lastUpdate = weather.last_updated();
+                alertSent = true;
+            }else if((weather.temperature() <= 35 || weather.humidity() <= 60) && alertSent){
+                alertSent = false;
             }
         }catch (WeatherProviderException e){
             System.err.println("No se pudo obtener el clima: " + e.getMessage());
